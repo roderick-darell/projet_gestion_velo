@@ -1,0 +1,17 @@
+public class Panier extends VeloDecorator {
+
+    public Panier(Velo velo) {
+        super(velo);
+    }
+
+    @Override
+    public void setPrix(int prix) {
+        veloDecore.setPrix(prix);
+    }
+
+    @Override
+    public String toString() {
+        return veloDecore.toString();
+    }
+}
+
