@@ -5,6 +5,9 @@ public class veloMecanique extends Velo {
     private int nbinterval;
 
     public veloMecanique() {
+        compteurMeca++;
+        this.id = "VMECA" + compteurMeca;
+        this.prixBase = 20;
     }
 
     public int getNbinterval() {
@@ -21,25 +24,6 @@ public class veloMecanique extends Velo {
 
     @Override
     public double getPrix() {
-        return 0.0;
-    }
-
-    @Override
-    public void setprix(double prix) {
-    }
-
-    @Override
-    public int getNbInterval() {
-        return nbinterval;
-    }
-
-    @Override
-    public String stationCourante() {
-        return null;
-    }
-
-    @Override
-    public String toString() {
-        return super.toString();
+        return prixBase;
     }
 }

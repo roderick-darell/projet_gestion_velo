@@ -5,11 +5,12 @@ import state.state;
 
 public abstract class Velo implements element {
 
+    protected static int compteurMeca = 0;
+    protected static int compteurElec = 0;
+
     protected state state;
-    protected int nbinterval;
     protected String id;
-    protected int prixInterval;
-    protected int nblocationaffille;
+    protected double prixBase;
 
     public Velo() {
     }
@@ -22,50 +23,23 @@ public abstract class Velo implements element {
         this.state = state;
     }
 
-    public int getNbinterval() {
-        return nbinterval;
-    }
-
-    public void setNbinterval(int nbinterval) {
-        this.nbinterval = nbinterval;
-    }
-
     public String getId() {
         return id;
     }
 
-    public void setId(String id) {
+    protected void setId(String id) {
         this.id = id;
     }
 
-    public int getPrixInterval() {
-        return prixInterval;
+    public double getPrixBase() {
+        return prixBase;
     }
 
-    public void setPrixInterval(int prixInterval) {
-        this.prixInterval = prixInterval;
+    public void setPrixBase(double prixBase) {
+        this.prixBase = prixBase;
     }
-
-    public int getNblocationaffille() {
-        return nblocationaffille;
-    }
-
-    public void setNblocationaffille(int nblocationaffille) {
-        this.nblocationaffille = nblocationaffille;
-    }
-
-    public abstract void incremente_interval();
 
     public abstract double getPrix();
 
-    public abstract void setprix(double prix);
-
-    public abstract int getNbInterval();
-
-    public abstract String stationCourante();
-
-    @Override
-    public String toString() {
-        return super.toString();
-    }
+    public abstract void incremente_interval();
 }

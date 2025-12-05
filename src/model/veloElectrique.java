@@ -5,9 +5,11 @@ public class veloElectrique extends Velo {
     private int nbinterval;
     private int nbintervaldecharge;
     private int nbintervaldechargeinit;
-    private int prixinterval;
 
     public veloElectrique() {
+        compteurElec++;
+        this.id = "VELEC" + compteurElec;
+        this.prixBase = 25;
     }
 
     public int getNbinterval() {
@@ -34,51 +36,12 @@ public class veloElectrique extends Velo {
         this.nbintervaldechargeinit = nbintervaldechargeinit;
     }
 
-    public int getPrixinterval() {
-        return prixinterval;
-    }
-
-    public void setPrixinterval(int prixinterval) {
-        this.prixinterval = prixinterval;
-    }
-
-    public int getnbintervaldecharge() {
-        return nbintervaldecharge;
-    }
-
-    public int getnbintervaldechargeinit() {
-        return nbintervaldechargeinit;
-    }
-
-    public void setnbintervaldecharge(int nbintervaldecharge) {
-        this.nbintervaldecharge = nbintervaldecharge;
-    }
-
     @Override
     public void incremente_interval() {
     }
 
     @Override
     public double getPrix() {
-        return 0.0;
-    }
-
-    @Override
-    public void setprix(double prix) {
-    }
-
-    @Override
-    public int getNbInterval() {
-        return nbinterval;
-    }
-
-    @Override
-    public String stationCourante() {
-        return null;
-    }
-
-    @Override
-    public String toString() {
-        return super.toString();
+        return prixBase;
     }
 }
