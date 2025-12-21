@@ -12,7 +12,9 @@ public abstract class Velo implements element {
     protected String id;
     protected double prixBase;
 
-    public Velo() {
+    public Velo(state state ,double prixBase) {
+        this.state=state;
+        this.prixBase=prixBase;
     }
 
     public state getState() {
@@ -31,15 +33,16 @@ public abstract class Velo implements element {
         this.id = id;
     }
 
-    public double getPrixBase() {
+    public double getPrix() {
         return prixBase;
     }
 
     public void setPrixBase(double prixBase) {
         this.prixBase = prixBase;
     }
-
-    public abstract double getPrix();
-
-    public abstract void incremente_interval();
+     public void display(){
+        System.out.println(this.getId());
+        
+    }
+    
 }

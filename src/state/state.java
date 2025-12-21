@@ -1,8 +1,30 @@
 package state;
+public abstract class state{
 
-public interface state {
+    protected int nbIntervallesConsecutifs;
 
-    void incremente();
+    public state() {
+        this.nbIntervallesConsecutifs = 0;
+    }
 
-    void misZero();
+    public int getNbIntervallesConsecutifs() {
+        return nbIntervallesConsecutifs;
+    }
+
+    public void resetIntervalle() {
+        this.nbIntervallesConsecutifs = 0;
+    }
+
+    public void incrementerIntervalle() {
+        this.nbIntervallesConsecutifs++;
+    }
+
+    /** Libellé "métier" (ex: "Disponible", "En réparation") */
+    protected abstract String libelle();
+
+    @Override
+    public String toString() {
+        return libelle();
+        
+    }
 }

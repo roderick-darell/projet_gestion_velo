@@ -1,0 +1,95 @@
+package state;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.StringJoiner;
+public class Compositestate {
+     private final List<state> states;
+    private final reglesCompatibilite regles;
+
+    /** Constructeur vide : utilise les règles par défaut. */
+    public Compositestate() {
+        this(reglesCompatibilite.reglesParDefaut());
+    }
+
+    /** Constructeur vide avec règles personnalisées (évolutif/testable). */
+    public Compositestate(ReglesCompatibilite regles) {
+        this.states = new ArrayList<>();
+        this.regles = Objects.requireNonNull(regles, "regles ne peut pas être null");
+    }
+
+    /** Constructeur avec liste initiale + règles par défaut. */
+    public Compositestate(ArrayList<state> initial) {
+        this(initial, ReglesCompatibilite.reglesParDefaut());
+    }
+
+    /** Constructeur avec liste initiale + règles personnalisées. */
+    public Compositestate(ArrayList<state> initial, ReglesCompatibilite regles) {
+        this(regles);
+        if (initial != null) {
+            for (state e : initial) {
+                if (e != null) ajouter(e);
+            }
+        }
+    }
+
+    /** Ajoute un état en empêchant doublons + incompatibilités. */
+    public void ajouter(state state) {
+        Objects.requireNonNull(state, "state ne peut pas être null");
+
+        // Flatten si on ajoute un composite : applique les règles aux enfants
+        if (state instanceof Compositestate ce) {
+            for (state enfant : ce.getstates()) {
+                ajouter(enfant);
+            }
+            return;
+        }
+
+        // 1) Doublon : même classe déjà présente
+        if (contientClasse(state.getClass())) {
+            throw new DoublonstateException(
+                "Doublon interdit : l'état \"" + state + "\" est déjà présent dans [" + this + "]."
+            );
+        }
+
+        // 2) Compatibilité : on compare avec tous les états déjà présents
+        for (state existant : states) {
+            if (!regles.estCompatible(existant.getClass(), state.getClass())) {
+                throw new stateIncompatibleException(
+                    "États incompatibles : \"" + existant + "\" ne peut pas coexister avec \"" + state + "\"."
+                );
+            }
+        }
+
+        states.add(state);
+    }
+
+    private boolean contientClasse(Class<? extends state> clazz) {
+        for (state e : states) {
+            if (e.getClass().equals(clazz)) return true;
+        }
+        return false;
+    }
+
+    public List<state> getstates() {
+        return Collections.unmodifiableList(states);
+    }
+
+    @Override
+    protected String libelle() {
+        return "Composite";
+    }
+
+    @Override
+    public String toString() {
+        if (states.isEmpty()) return "Aucun état";
+
+        StringJoiner joiner = new StringJoiner(" + ");
+        for (state e : states) {
+            joiner.add(e.toString());
+        }
+        return joiner.toString();
+    }
+
+}

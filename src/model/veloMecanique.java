@@ -1,29 +1,26 @@
 package model;
 
+import state.state;
+
 public class veloMecanique extends Velo {
 
-    private int nbinterval;
+  
 
-    public veloMecanique() {
+    public veloMecanique(state state ,double prixBase) {
+        super(state,prixBase);
         compteurMeca++;
         this.id = "VMECA" + compteurMeca;
-        this.prixBase = 20;
+      
+
     }
 
-    public int getNbinterval() {
-        return nbinterval;
-    }
 
-    public void setNbinterval(int nbinterval) {
-        this.nbinterval = nbinterval;
-    }
-
-    @Override
-    public void incremente_interval() {
-    }
 
     @Override
     public double getPrix() {
         return prixBase;
+    }
+    public String toString(){
+        return "velomecanique id:" +this.getId()+"etat:"+this.state.toString()+"prix:"+this.getPrix()+"nb intervale de temps d'usage consecutif:";
     }
 }

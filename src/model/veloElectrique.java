@@ -1,47 +1,31 @@
 package model;
 
+import state.state;
+
 public class veloElectrique extends Velo {
 
-    private int nbinterval;
-    private int nbintervaldecharge;
-    private int nbintervaldechargeinit;
+    
 
-    public veloElectrique() {
+    public veloElectrique(state state ,double prixBase) {
+        super(state,prixBase);
         compteurElec++;
         this.id = "VELEC" + compteurElec;
-        this.prixBase = 25;
+
     }
 
-    public int getNbinterval() {
-        return nbinterval;
-    }
 
-    public void setNbinterval(int nbinterval) {
-        this.nbinterval = nbinterval;
-    }
 
-    public int getNbintervaldecharge() {
-        return nbintervaldecharge;
-    }
-
-    public void setNbintervaldecharge(int nbintervaldecharge) {
-        this.nbintervaldecharge = nbintervaldecharge;
-    }
-
-    public int getNbintervaldechargeinit() {
-        return nbintervaldechargeinit;
-    }
-
-    public void setNbintervaldechargeinit(int nbintervaldechargeinit) {
-        this.nbintervaldechargeinit = nbintervaldechargeinit;
-    }
-
-    @Override
-    public void incremente_interval() {
-    }
+ 
 
     @Override
     public double getPrix() {
         return prixBase;
     }
+    public String getId(){
+        return this.id;
+    }
+      public String toString(){
+        return "veloelectrique id:" +this.getId()+"etat:"+this.state.toString()+"prix:"+this.getPrix()+"nb intervale de temps d'usage consecutif:";
+    }
+   
 }
