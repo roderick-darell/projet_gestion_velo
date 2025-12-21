@@ -1,15 +1,21 @@
 package model;
 
 public class Emplacement {
+    private final int index;
     private boolean isOccuped;
     private Velo velo;
 
-    public Emplacement() {
+    public Emplacement(int index ) {
         this.isOccuped=false;
+        this.index = index;
     }
-    public Emplacement(Velo velo){
+    public Emplacement(Velo velo,int index){
         this.isOccuped=true;
         this.velo=velo;
+        this.index = index;
+    }
+       public int getIndex() {
+        return index;
     }
 
     public boolean estOccupe() {
