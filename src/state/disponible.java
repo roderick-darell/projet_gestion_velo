@@ -1,11 +1,7 @@
 package state;
-
-
 public class disponible extends state{
-    public disponible() {
-        super();
-    }
-
+   
+    @Override
     protected String libelle(){
          return "Disponible"; }
 }

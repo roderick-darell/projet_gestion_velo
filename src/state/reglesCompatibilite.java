@@ -32,7 +32,7 @@ public class reglesCompatibilite {
         r.rendreIncompatibles(vole.class, disponible.class);
         r.rendreIncompatibles(disponible.class, loue.class);
 
-        // Tu peux ajouter plus tard :
+        
        
 
         return r;

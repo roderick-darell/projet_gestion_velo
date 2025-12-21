@@ -2,9 +2,10 @@ package model;
 
 import java.util.ArrayList;
 import java.util.List;
-import state.StateUtils;
-import state.disponible;
 import state.state;
+import state.disponible;
+import state.hors_Service;
+
 import state.DoublonEtatException;
 
 
@@ -78,8 +79,10 @@ public class station {
         this.emplacements = emplacements;
     }
      /** Index hors-servicables : contient Disponible ET nbIntervallesConsecutifs(Disponible) > 10 */
-    public List<Integer> getListhorsservisable() {
+      /** Index des emplacements hors-servicables : contient Disponible ET nbIntervallesConsecutifs(Disponible) > 10 */
+    public List<Integer> getListhorsservisable() throws DoublonEtatException {
         List<Integer> res = new ArrayList<>();
+
         for (Emplacement e : emplacements) {
             if (!e.estOccupe()) continue;
 
@@ -90,17 +93,21 @@ public class station {
                 continue;
             }
 
-            disponible d = StateUtils.getSousEtat(v.getState(), disponible.class);
+            state etat = v.getState();
+            if (etat == null) continue;
+
+            hors_Service d = etat.getSousEtat(hors_Service.class);
             if (d != null && d.getNbIntervallesConsecutifs() > 10) {
                 res.add(e.getIndex());
             }
         }
+
         return res;
     }
 
   
     /** Index des emplacements vides : on peut déposer */
-    public List<Integer> getListDeposable() {
+     public List<Integer> getListDeposable() {
         List<Integer> res = new ArrayList<>();
         for (Emplacement e : emplacements) {
             if (!e.estOccupe()) {
@@ -111,8 +118,9 @@ public class station {
     }
 
    /** Index des emplacements où on peut retirer : vélo présent + contient Disponible */
-    public List<Integer> getListretirable(){
+       public List<Integer> getListretirable() throws DoublonEtatException {
         List<Integer> res = new ArrayList<>();
+
         for (Emplacement e : emplacements) {
             if (!e.estOccupe()) continue;
 
@@ -123,40 +131,86 @@ public class station {
                 continue;
             }
 
-            state s = v.getState();
-            if (StateUtils.contientSousEtat(s, disponible.class)) {
+            state etat = v.getState();
+            if (etat != null && etat.contient(disponible.class)) {
                 res.add(e.getIndex());
             }
         }
+
+
         return res;
     }
+    // Dans model/Station.java (ajoute cette méthode)
+public Emplacement getEmplacementByIndex(int index) throws EmplacementInexistantException {
+    if (index < 0 || index >= emplacements.size()) {
+        throw new EmplacementInexistantException("Index emplacement invalide: " + index);
+    }
+    return emplacements.get(index);
+}
+
 
 
    
-    /** Index volables : contient Disponible ET nbIntervallesConsecutifs(Disponible) > 2 */
-    public List<Integer> getListvolable() {
-        List<Integer> res = new ArrayList<>();
-        for (Emplacement e : emplacements) {
-            if (!e.estOccupe()) continue;
+  /** Index volables : contient Disponible ET nbIntervallesConsecutifs(Disponible) > 2 */
+public List<Integer> getListvolable() {
+    List<Integer> res = new ArrayList<>();
 
-            Velo v;
-            try {
-                v = e.getVelo();
-            } catch (empltyEmplacementExeption ex) {
-                continue;
-            }
+    for (Emplacement e : emplacements) {
+        if (!e.estOccupe()) continue;
 
-            disponible d = StateUtils.getSousEtat(v.getState(), disponible.class);
-            if (d != null && d.getNbIntervallesConsecutifs() > 2) {
-                res.add(e.getIndex());
-            }
+        Velo v;
+        try {
+            v = e.getVelo();
+        } catch (empltyEmplacementExeption ex) {
+            continue;
         }
-        return res;
+
+        state etat = v.getState();
+        if (etat == null) continue;
+
+        // 1) On s'assure d'abord que l'état contient "disponible"
+        if (!etat.contient(disponible.class)) {
+            continue;
+        }
+
+        // 2) Ensuite on récupère facilement l'objet "disponible"
+        disponible d = etat.getSousEtat(disponible.class);
+
+        // (sécurité : en théorie d != null si contient == true)
+        if (d != null && d.getNbIntervallesConsecutifs() > 2) {
+            // 3) On ajoute l'index seulement si le compteur > 2
+            res.add(e.getIndex());
+        }
     }
 
-    public double getPourcentageOccupation() {
+    return res;
+}
+
+
+    /**
+ * Pourcentage d'occupation de la station.
+ * Un emplacement est occupé si estOccupe() == true.
+ *
+ * @return pourcentage d'occupation (double entre 0 et 100)
+ */
+public double getPourcentageOccupation() {
+
+    if (emplacements == null || emplacements.isEmpty()) {
         return 0.0;
     }
+
+    int capacite = emplacements.size();
+    int nbOccupes = 0;
+
+    for (Emplacement e : emplacements) {
+        if (e.estOccupe()) {
+            nbOccupes++;
+        }
+    }
+
+    return (nbOccupes * 100.0) / capacite;
+}
+
 
     public void depotAleatoire() {
     }

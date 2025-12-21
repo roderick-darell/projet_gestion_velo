@@ -43,4 +43,8 @@ public class Emplacement {
 
 
     }
+    public void liberer(){
+        this.isOccuped=false;
+        this.velo=null;
+    }
 }
