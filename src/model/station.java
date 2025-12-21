@@ -1,20 +1,54 @@
 package model;
 
+import java.util.ArrayList;
 import java.util.List;
-import state.stateStation;
+import state.*;
 
 public class station {
 
     private String id;
-    private stateStation state;
+    protected static int compteurstation = 0;
+    
     private java.util.List<Emplacement> emplacements;
 
+   /** 🔹 Station par défaut : 15 emplacements vides */
     public station() {
+        this(15);
+    }
+   
+         /** 🔹 Station avec nb emplacements vides */
+    public station(int nbEmplacements) {
+        if (nbEmplacements < 0 || nbEmplacements > 15) {
+            throw new IllegalArgumentException(
+                "Une station doit avoir entre 0 et 15 emplacements"
+            );
+        }
+
+        compteurstation++;
+        this.id = "STATION" + compteurstation;
+
+        this.emplacements = new ArrayList<>();
+        for (int i = 0; i < nbEmplacements; i++) {
+            this.emplacements.add(new Emplacement());
+        }
+    }
+    
+    
+
+    public station(List<Emplacement> emplacements) throws stationnomore15emplacement {
+        compteurstation++;
+        
+        if(emplacements.size()>15){
+            throw new stationnomore15emplacement("une station ne doit pas avoir plus de 15 emplaceemnt");
+        }
+        this.emplacements = emplacements;
+        this.id="STATION"+this.compteurstation;
     }
 
-    public station(List<Emplacement> emplacements) {
-        this.emplacements = emplacements;
-    }
+
+    
+
+
 
     public String getId() {
         return id;
@@ -24,19 +58,18 @@ public class station {
         this.id = id;
     }
 
-    public stateStation getState() {
-        return state;
-    }
+ 
 
-    public void setState(stateStation state) {
-        this.state = state;
-    }
+
 
     public List<Emplacement> getEmplacements() {
         return emplacements;
     }
 
-    public void setEmplacements(List<Emplacement> emplacements) {
+    public void setEmplacements(List<Emplacement> emplacements) throws stationnomore15emplacement {
+         if(emplacements.size()>15){
+            throw new stationnomore15emplacement("une station ne doit pas avoir plus de 15 emplaceemnt");
+        }
         this.emplacements = emplacements;
     }
 
@@ -48,10 +81,7 @@ public class station {
         return null;
     }
 
-    public List<Emplacement> getListDistribuable() {
-        return null;
-    }
-
+   
     public List<Emplacement> getListvolable() {
         return null;
     }

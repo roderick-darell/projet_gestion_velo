@@ -1,16 +1,22 @@
 package decorator;
 
 public class porteBagage extends Decorator {
+   
 
     public porteBagage() {
+        this.str="porte bagage";
     }
 
-    public porteBagage(element element, double prix) {
-        super(element, prix);
+    public porteBagage(element element, double fact) {
+        super(element, fact);
+        this.str="porte bagage";
+    }
+     @Override
+    public String toString() {
+        return this.element.toString()+"accesoire:"+this.str;
+    }
+    public double  getPrix(){
+        return this.getElement().getPrix()*1.15;
     }
 
-    @Override
-    public String getId() {
-        return element != null ? element.getId() : null;
-    }
 }

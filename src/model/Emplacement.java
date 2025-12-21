@@ -13,17 +13,28 @@ public class Emplacement {
     }
 
     public boolean estOccupe() {
-        return velo != null;
+        return this.isOccuped;
     }
 
-    public Velo getVelo() {
+    public Velo getVelo()throws empltyEmplacementExeption {
+        if (!this.isOccuped){
+            throw new empltyEmplacementExeption("cet emplacement est vide");
+        }
         return velo;
     }
 
-    public void setVelo(Velo velo) {
+    public void setVelo(Velo velo) throws empltyEmplacementExeption {
+         if (this.isOccuped){
+            throw new empltyEmplacementExeption("cet emplacement n'est vide");
+        }
         this.velo = velo;
     }
-    public void replaceVelo(){
+    public void replaceVelo(Velo velo) throws noVeloExpetion{
+         if (this.isOccuped){
+            throw new noVeloExpetion("cet emplacement est cense etre occupe");
+        }
+        this.velo = velo;
+
 
     }
 }

@@ -3,14 +3,16 @@ package decorator;
 public abstract class Decorator implements element {
 
     protected element element;
-    protected double prix;
+    protected double fact;
+    protected String str;
 
     public Decorator() {
     }
 
-    public Decorator(element element, double prix) {
+    public Decorator(element element,double fact) {
         this.element = element;
-        this.prix = prix;
+        this.fact = fact;
+        
     }
 
     public element getElement() {
@@ -21,14 +23,10 @@ public abstract class Decorator implements element {
         this.element = element;
     }
 
-    public double getPrix() {
-        return prix;
-    }
+    public  abstract double getPrix();
+    public abstract String toString();
+        
+    
 
-    public void setPrix(double prix) {
-        this.prix = prix;
-    }
-
-    @Override
-    public abstract String getId();
+   
 }

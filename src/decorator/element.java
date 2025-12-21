@@ -1,6 +1,7 @@
 package decorator;
-
+import model.*;;
 public interface element {
 
-    String getId();
+    public String toString();
+    public double getPrix(); 
 }

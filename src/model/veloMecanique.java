@@ -18,7 +18,7 @@ public class veloMecanique extends Velo {
 
     @Override
     public double getPrix() {
-        return prixBase;
+        return prix;
     }
     public String toString(){
         return "velomecanique id:" +this.getId()+"etat:"+this.state.toString()+"prix:"+this.getPrix()+"nb intervale de temps d'usage consecutif:";

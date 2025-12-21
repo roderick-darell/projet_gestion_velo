@@ -38,7 +38,7 @@ public class Compositestate extends state {
     public void ajouter(state state)  throws DoublonEtatException,EtatIncompatibleException{
         Objects.requireNonNull(state, "state ne peut pas être null");
 
-        // Flatten si on ajoute un composite : applique les règles aux enfants
+        // applati si on ajoute un composite : applique les règles aux enfants
         if (state instanceof Compositestate ce) {
             for (state enfant : ce.getstates()) {
                 ajouter(enfant);

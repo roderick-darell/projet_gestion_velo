@@ -19,13 +19,13 @@ public class veloElectrique extends Velo {
 
     @Override
     public double getPrix() {
-        return prixBase;
+        return prix;
     }
     public String getId(){
         return this.id;
     }
       public String toString(){
-        return "veloelectrique id:" +this.getId()+"etat:"+this.state.toString()+"prix:"+this.getPrix()+"nb intervale de temps d'usage consecutif:";
+        return "veloelectrique id:" +this.getId()+"etat:"+this.state.toString()+"prix:"+this.getPrix();
     }
    
 }

@@ -3,18 +3,18 @@ package model;
 import decorator.element;
 import state.state;
 
-public abstract class Velo implements element {
+public abstract class Velo implements element  {
 
     protected static int compteurMeca = 0;
     protected static int compteurElec = 0;
 
     protected state state;
     protected String id;
-    protected double prixBase;
+    protected double prix;
 
-    public Velo(state state ,double prixBase) {
+    public Velo(state state ,double prixBase)  {
         this.state=state;
-        this.prixBase=prixBase;
+        this.prix=prixBase;
     }
 
     public state getState() {
@@ -34,11 +34,11 @@ public abstract class Velo implements element {
     }
 
     public double getPrix() {
-        return prixBase;
+        return prix;
     }
 
     public void setPrixBase(double prixBase) {
-        this.prixBase = prixBase;
+        this.prix = prixBase;
     }
      public void display(){
         System.out.println(this.getId());
