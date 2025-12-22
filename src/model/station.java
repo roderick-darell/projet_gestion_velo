@@ -212,20 +212,23 @@ public double getPourcentageOccupation() {
 }
 
 
-    public void depotAleatoire() {
-    }
-
-    public void retraitAleatoire() {
-    }
-
-    public void volAleatoire() {
-    }
-
-    public void notifyEvent() {
-    }
-
     @Override
     public String toString() {
         return super.toString();
     }
+ 
+public int getCapacite() {
+    return emplacements.size();
+}
+
+public int getNbOccupes() {
+    int c = 0;
+    for (Emplacement e : emplacements) if (e.estOccupe()) c++;
+    return c;
+}
+
+public int getNbLibres() {
+    return getCapacite() - getNbOccupes();
+}
+
 }

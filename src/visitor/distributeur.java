@@ -2,7 +2,7 @@ package VISITOR;
 
 import MODEL.centreControle;
 
-public class distributeur extends visitorstation {
+public class distributeur extends abstractVisitor {
 
     public distributeur() {}
 
