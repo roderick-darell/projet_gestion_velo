@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import STATE.DoublonEtatException;
 import STRATEGY.strategie_distribution;
+import VISITOR.abstractVisitorCentreControle;
 
 /**
  * Centre de contrôle.
@@ -42,4 +44,7 @@ public class centreControle {
         if (strategie == null) return new plan();
         return strategie.getPlanDistribution(stationList);
     }
+    public void accept(abstractVisitorCentreControle c) throws PlanInvalideException, StationIntrouvableException, DistributionImpossibleException, empltyEmplacementExeption, EmplacementInexistantException, DoublonEtatException {
+    c.visit(this);
+}
 }

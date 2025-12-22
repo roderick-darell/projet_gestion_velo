@@ -6,7 +6,7 @@ import STATE.state;
 import STATE.disponible;
 import STATE.hors_Service;
 import VISITOR.AbstractVisitorStation;
-
+import VISITOR.abstractVisitorCentreControle;
 import STATE.DoublonEtatException;
 
 
@@ -230,6 +230,7 @@ public int getNbOccupes() {
 public void accept(int index,AbstractVisitorStation av) throws EmplacementInexistantException, EmplacementNonVolableException, empltyEmplacementExeption, DoublonEtatException {
     av.visit(index,this);
 }
+
 
 
 public int getNbLibres() {
