@@ -1,4 +1,4 @@
-package model;
+package MODEL;
 
 public class NotEnoughMoneyException extends Exception {
     public NotEnoughMoneyException(String message) {

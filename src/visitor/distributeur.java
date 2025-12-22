@@ -1,6 +1,6 @@
-package visitor;
+package VISITOR;
 
-import model.centreControle;
+import MODEL.centreControle;
 
 public class distributeur extends visitorstation {
 

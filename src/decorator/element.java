@@ -1,4 +1,4 @@
-package decorator;
+package DECORATOR;
 
 public interface element {
 

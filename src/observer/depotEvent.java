@@ -1,7 +1,7 @@
-package observer;
+package OBSERVER;
 
 import java.util.List;
-import model.station;
+import MODEL.station;
 
 public class depotEvent extends java.util.EventObject {
 

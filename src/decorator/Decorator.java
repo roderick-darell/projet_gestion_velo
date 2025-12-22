@@ -1,4 +1,4 @@
-package decorator;
+package DECORATOR;
 
 public abstract class Decorator implements element {
 

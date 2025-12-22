@@ -1,8 +1,8 @@
-package model;
+package MODEL;
 
-import decorator.element;
+import DECORATOR.element;
 
-import state.state;
+import STATE.state;
 
 
 public abstract class Velo implements element  {

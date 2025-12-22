@@ -1,11 +1,13 @@
-package model;
+package MODEL;
 
 import java.util.List;
 
-import state.disponible;
-import state.loue;
-import state.state;
-import state.vole;
+import STATE.disponible;
+import STATE.loue;
+import STATE.state;
+import STATE.vole;
+import STATE.DoublonEtatException;
+
 
 public class user {
 
@@ -34,7 +36,7 @@ public class user {
      */
     public void rent(int indexEmplacement, int nbIntervallesSouhaites, station station)
             throws EmplacementInexistantException, EmplacementNonLouableException,
-                   NotEnoughMoneyException, empltyEmplacementExeption {
+                   NotEnoughMoneyException, empltyEmplacementExeption ,DoublonEtatException{
 
         if (veloPossede != null) {
             throw new EmplacementNonLouableException("Utilisateur possède déjà un vélo.");
@@ -82,7 +84,7 @@ public class user {
      * @param station station
      */
     public void deposit(int indexEmplacement, station station)
-            throws EmplacementInexistantException, EmplacementNonDeposableException, eplacementAlreadyOccupied {
+            throws EmplacementInexistantException, EmplacementNonDeposableException, eplacementAlreadyOccupied ,empltyEmplacementExeption{
 
         if (veloPossede == null) {
             throw new EmplacementNonDeposableException("Utilisateur ne possède aucun vélo à déposer.");
@@ -116,7 +118,7 @@ public class user {
      * @param station station
      */
     public void vole(int indexEmplacement, station station)
-            throws EmplacementInexistantException, EmplacementNonVolableException, empltyEmplacementExeption {
+            throws EmplacementInexistantException, EmplacementNonVolableException, empltyEmplacementExeption ,DoublonEtatException{
 
     
 

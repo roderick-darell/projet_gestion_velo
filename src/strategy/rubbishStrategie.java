@@ -1,6 +1,6 @@
-package strategy;
+package STRATEGY;
 
-import model.plan;
+import MODEL.plan;
 
 public class rubbishStrategie implements strategie_distribution {
 

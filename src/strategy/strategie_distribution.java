@@ -1,6 +1,6 @@
-package strategy;
+package STRATEGY;
 
-import model.plan;
+import MODEL.plan;
 
 public interface strategie_distribution {
     plan getPlaneDistribution();

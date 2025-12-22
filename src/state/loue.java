@@ -1,4 +1,4 @@
-package state;
+package STATE;
 
 public class loue extends state{
     public int nblocres;

@@ -1,4 +1,4 @@
-package state;
+package STATE;
 
 public class vole extends state {
     @Override

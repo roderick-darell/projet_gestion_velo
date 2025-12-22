@@ -1,6 +1,6 @@
-package model;
+package MODEL;
 
-import state.state;
+import STATE.state;
 
 public class veloElectrique extends Velo {
 

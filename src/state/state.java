@@ -1,4 +1,4 @@
-package state;
+package STATE;
 public abstract class state{
 
     protected int nbIntervallesConsecutifs;

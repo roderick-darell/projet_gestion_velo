@@ -1,7 +1,8 @@
-package model;
+package MODEL;
 
 import java.util.List;
-import strategy.strategie_distribution;
+
+import STRATEGY.strategie_distribution;
 
 public class centreControle {
 

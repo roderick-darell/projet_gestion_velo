@@ -1,4 +1,4 @@
-package decorator;
+package DECORATOR;
 
 public class panier extends Decorator {
 

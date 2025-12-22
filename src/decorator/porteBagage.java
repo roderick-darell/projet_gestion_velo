@@ -1,4 +1,4 @@
-package decorator;
+package DECORATOR;
 
 public class porteBagage extends Decorator {
    

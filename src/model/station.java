@@ -1,12 +1,12 @@
-package model;
+package MODEL;
 
 import java.util.ArrayList;
 import java.util.List;
-import state.state;
-import state.disponible;
-import state.hors_Service;
+import STATE.state;
+import STATE.disponible;
+import STATE.hors_Service;
 
-import state.DoublonEtatException;
+import STATE.DoublonEtatException;
 
 
 public class station {
@@ -152,7 +152,7 @@ public Emplacement getEmplacementByIndex(int index) throws EmplacementInexistant
 
    
   /** Index volables : contient Disponible ET nbIntervallesConsecutifs(Disponible) > 2 */
-public List<Integer> getListvolable() {
+public List<Integer> getListvolable()  throws DoublonEtatException{
     List<Integer> res = new ArrayList<>();
 
     for (Emplacement e : emplacements) {

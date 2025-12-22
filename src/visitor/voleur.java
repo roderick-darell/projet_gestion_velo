@@ -1,8 +1,8 @@
-package visitor;
+package VISITOR;
 
-import model.Velo;
-import model.veloMecanique;
-import model.veloElectrique;
+import MODEL.Velo;
+import MODEL.veloElectrique;
+import MODEL.veloMecanique;
 
 public class voleur implements visitor {
 

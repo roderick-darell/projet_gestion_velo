@@ -1,4 +1,4 @@
-package model;
+package MODEL;
 
 public class Emplacement {
     private final int index;
