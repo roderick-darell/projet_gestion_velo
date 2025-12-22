@@ -272,7 +272,7 @@ public class Simulation {
                     enReparation rep = etat.getSousEtat(enReparation.class);
                     if (rep != null && rep.getNbIntervallesConsecutifs() >= 2) {
                         state nv = new disponible();
-                        nv.resetIntervalle();
+                        etat.resetSousEtat(enReparation.class);
                         v.setState(nv);
                         continue;
                     }
@@ -282,7 +282,7 @@ public class Simulation {
                     disponible d = etat.getSousEtat(disponible.class);
                     if (d != null && d.getNbIntervallesConsecutifs() >= 10) {
                         state nv = new enReparation();
-                        nv.resetIntervalle();
+                        etat.resetSousEtat(disponible.class);
                         v.setState(nv);
                     }
                 } catch (Exception ignore) {}
