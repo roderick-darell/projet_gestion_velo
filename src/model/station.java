@@ -2,6 +2,9 @@ package MODEL;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import OBSERVER.StationEvent;
+import OBSERVER.StationListener;
 import STATE.state;
 import STATE.disponible;
 import STATE.hors_Service;
@@ -14,6 +17,8 @@ public class station {
 
     private String id;
     protected static int compteurstation = 0;
+    private final List<StationListener> listeners = new ArrayList<>();
+
     
     private java.util.List<Emplacement> emplacements;
 
@@ -213,10 +218,9 @@ public double getPourcentageOccupation() {
 }
 
 
-    @Override
-    public String toString() {
-        return super.toString();
-    }
+
+
+    
  
 public int getCapacite() {
     return emplacements.size();
@@ -235,6 +239,57 @@ public void accept(int index,AbstractVisitorStation av) throws EmplacementInexis
 
 public int getNbLibres() {
     return getCapacite() - getNbOccupes();
+}
+
+public synchronized void addStationListener(StationListener l) {
+    if (l == null) return;
+    if (!listeners.contains(l)) listeners.add(l);
+}
+
+public synchronized void removeStationListener(StationListener l) {
+    listeners.remove(l);
+}
+//methode tostring avec le pattern buikler
+@Override
+
+public String toString() {
+    StringBuilder sb = new StringBuilder();
+    sb.append("Station ").append(id)
+      .append(" | capacite=").append(getCapacite())
+      .append(" | occupes=").append(getNbOccupes())
+      .append(" | libres=").append(getNbLibres())
+      .append(" | taux=").append(String.format("%.2f", getPourcentageOccupation()))
+      .append("%\n");
+
+    for (Emplacement e : emplacements) {
+        sb.append("  - [").append(e.getIndex()).append("] ");
+        if (!e.estOccupe()) {
+            sb.append("VIDE\n");
+        } else {
+            try {
+                Velo v = e.getVelo();
+                sb.append(v.toString()).append("\n"); // s'appuie sur toString de Velo
+            } catch (empltyEmplacementExeption ex) {
+                sb.append("ERREUR emplacement occupe mais velo introuvable\n");
+            }
+        }
+    }
+    return sb.toString();
+}
+
+
+private void fireEvent(StationEvent.Type type, int indexEmplacement) {
+    // je copie par securite 
+    List<StationListener> copy;
+    synchronized (this) {
+        copy = new ArrayList<>(listeners);
+    }
+    if (copy.isEmpty()) return;
+
+    StationEvent ev = new StationEvent(this, type, indexEmplacement);
+    for (StationListener l : copy) {
+        l.stationChanged(ev);
+    }
 }
 
 }

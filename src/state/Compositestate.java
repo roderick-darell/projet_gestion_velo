@@ -23,6 +23,22 @@ public class Compositestate extends state {
     public Compositestate(ArrayList<state> initial) throws DoublonEtatException,EtatIncompatibleException {
         this(initial, reglesCompatibilite.reglesParDefaut());
     }
+    @Override
+public void resetIntervalle() {
+    for (state s : states) {
+        if (s != null) s.resetIntervalle();
+    }
+    this.nbIntervallesConsecutifs = 0;
+}
+
+@Override
+public void incrementerIntervalle() {
+    for (state s : states) {
+        if (s != null) s.incrementerIntervalle();
+    }
+    this.nbIntervallesConsecutifs++;
+}
+
 
     /** Constructeur avec liste initiale + règles personnalisées. */
     public Compositestate(ArrayList<state> initial, reglesCompatibilite regles) throws DoublonEtatException,EtatIncompatibleException{

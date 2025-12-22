@@ -18,6 +18,15 @@ public abstract class state{
     public void incrementerIntervalle() {
         this.nbIntervallesConsecutifs++;
     }
+    public <T extends state> void resetSousEtat(Class<? extends T> type)
+        throws DoublonEtatException {
+
+    T s = getSousEtat(type);   // utilise ton helper existant
+    if (s != null) {
+        s.resetIntervalle();
+    }
+}
+
      /**
      * Indique si cet état est (ou contient) un sous-état du type demandé.
      * Version NON récursive : suppose que le composite est aplati.
