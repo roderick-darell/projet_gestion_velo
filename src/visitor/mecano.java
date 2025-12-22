@@ -3,21 +3,23 @@ package VISITOR;
 import MODEL.Velo;
 import MODEL.veloElectrique;
 import MODEL.veloMecanique;
+import STATE.DoublonEtatException;
 import STATE.enReparation;
 import STATE.hors_Service;
 import STATE.state;
 
-public class mecano implements abstractVisitor {
+public class mecano extends abstractVisitor {
 
     public mecano() {}
 
-    public void fix(Velo v) {
-        this.visit(V);
+    public void fix(Velo v) throws DoublonEtatException {
+        this.visit(v);
     }
 
 
    @Override
-public void visit(Velo v) {
+
+public void visit(Velo v) throws DoublonEtatException {
     if (v == null) {
         throw new IllegalArgumentException("velo null");
     }

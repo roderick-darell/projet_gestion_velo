@@ -1,6 +1,7 @@
 package MODEL;
 
 import STATE.state;
+import VISITOR.abstractVisitor;
 
 public class veloMecanique extends Velo {
 
@@ -13,6 +14,7 @@ public class veloMecanique extends Velo {
       
 
     }
+  
 
 
 

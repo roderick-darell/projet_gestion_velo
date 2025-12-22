@@ -1,8 +1,9 @@
 package MODEL;
 
 import DECORATOR.element;
-
+import STATE.DoublonEtatException;
 import STATE.state;
+import VISITOR.abstractVisitor;
 
 
 public abstract class Velo implements element  {
@@ -46,5 +47,8 @@ public abstract class Velo implements element  {
         System.out.println(this.getId());
         
     }
+      public void accept(abstractVisitor av) throws DoublonEtatException {
+        av.visit(this); 
+        }
     
 }

@@ -1,6 +1,7 @@
 package MODEL;
 
 import STATE.state;
+import VISITOR.abstractVisitor;
 
 public class veloElectrique extends Velo {
 
@@ -11,7 +12,9 @@ public class veloElectrique extends Velo {
         compteurElec++;
         this.id = "VELEC" + compteurElec;
 
+
     }
+  
 
 
 

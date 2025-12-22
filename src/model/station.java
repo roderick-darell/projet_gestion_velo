@@ -5,6 +5,7 @@ import java.util.List;
 import STATE.state;
 import STATE.disponible;
 import STATE.hors_Service;
+import VISITOR.AbstractVisitorStation;
 
 import STATE.DoublonEtatException;
 
@@ -226,6 +227,10 @@ public int getNbOccupes() {
     for (Emplacement e : emplacements) if (e.estOccupe()) c++;
     return c;
 }
+public void accept(int index,AbstractVisitorStation av) throws EmplacementInexistantException, EmplacementNonVolableException, empltyEmplacementExeption, DoublonEtatException {
+    av.visit(index,this);
+}
+
 
 public int getNbLibres() {
     return getCapacite() - getNbOccupes();
