@@ -278,6 +278,7 @@ public String toString() {
 }
 
 
+
 private void fireEvent(StationEvent.Type type, int indexEmplacement) {
     // je copie par securite 
     List<StationListener> copy;
@@ -291,5 +292,18 @@ private void fireEvent(StationEvent.Type type, int indexEmplacement) {
         l.stationChanged(ev);
     }
 }
+
+public void notifierDepot(int index) {
+    fireEvent(StationEvent.Type.DEPOT, index);
+}
+
+public void notifierRetrait(int index) {
+    fireEvent(StationEvent.Type.RETRAIT, index);
+}
+
+public void notifierVol(int index) {
+    fireEvent(StationEvent.Type.VOL, index);
+}
+
 
 }

@@ -26,10 +26,13 @@ public class centreControle  implements StationListener{
     private List<station> stationList = new ArrayList<>();
     private strategie_distribution strategie;
 
-    public centreControle() {}
+    public centreControle() {
+        
+    }
 
     public centreControle(List<station> stationList) {
         if (stationList != null) this.stationList = new ArrayList<>(stationList);
+        
     }
 
     public List<station> getStationList() {

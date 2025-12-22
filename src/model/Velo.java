@@ -48,7 +48,9 @@ public abstract class Velo implements element  {
         
     }
       public void accept(abstractVisitor av) throws DoublonEtatException {
+        if(av==null) throw new IllegalArgumentException();
         av.visit(this); 
+
         }
     
 }

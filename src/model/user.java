@@ -65,6 +65,7 @@ public class user {
 
         // 4) Retirer le vélo de la station => emplacement devient vide
         e.liberer();
+        station.notifierRetrait(indexEmplacement);
 
         // 5) Changer état du vélo -> loué et reset intervalle
         state nouvelEtat = new loue(nbIntervallesSouhaites);
@@ -99,6 +100,7 @@ public class user {
         // 2) Déposer
         Emplacement e = station.getEmplacementByIndex(indexEmplacement);
         e.setVelo(veloPossede);
+        station.notifierDepot(indexEmplacement);
 
         // 3) État -> disponible + reset intervalle
         state nouvelEtat = new disponible();
@@ -133,7 +135,8 @@ public class user {
         Velo v = e.getVelo();
 
         // 3) L'emplacement devient vide
-        e.liberer();;
+        e.liberer();
+        station.notifierVol(indexEmplacement);
 
         // 4) État -> volé + reset intervalle
         state nouvelEtat = new vole();
