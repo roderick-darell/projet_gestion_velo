@@ -13,10 +13,14 @@ import STRATEGY.ordreStrategie;
 import STRATEGY.randomStrategie;
 import STRATEGY.strategie_distribution;
 import VISITOR.distributeur;
+import DECORATOR.element;
+import DECORATOR.panier;
+import DECORATOR.porteBagage;
+import DECORATOR.VeloDecorated;
 
 /**
- * Simulation (version bavarde) :
- * java MODEL.Simulation <nbIntervalles> <nbStations> <nbUsers> <strategie>
+ * Simulation  :
+ * 
  * strategie : 0=ordre  1=random
  */
 public class Simulation {
@@ -55,6 +59,27 @@ public class Simulation {
         System.out.println("\n===== FIN SIMULATION =====");
         sim.afficherTout();
     }
+    private void afficherStationsDetaillees(String titre) {
+    System.out.println("\n---- " + titre + " ----");
+    for (station s : centre.getStationList()) {
+        System.out.println("[" + s.getId() + "] occ=" + s.getNbOccupes() + "/" + s.getCapacite()
+                + " (" + String.format("%.1f", s.getPourcentageOccupation()) + "%)");
+        for (Emplacement e : s.getEmplacements()) {
+            System.out.print("  - idx=" + e.getIndex() + " : ");
+            if (!e.estOccupe()) {
+                System.out.println("VIDE");
+            } else {
+                try {
+                    Velo v = e.getVelo();
+                    
+                    System.out.println(v.toString());
+                } catch (Exception ex) {
+                    System.out.println("ERREUR getVelo()");
+                }
+            }
+        }
+    }
+}
 
     private void choisirStrategie(int choix) {
         strategie_distribution s;
@@ -76,7 +101,7 @@ public class Simulation {
         users.clear();
         for (int i = 0; i < nbUsers; i++) {
             // argent assez large pour louer (sinon tout echoue)
-            double argent = 20 + rnd.nextInt(181); // 20..200
+            double argent = 20 + rnd.nextInt(181); 
             users.add(new user(argent));
         }
     }
@@ -85,7 +110,7 @@ public class Simulation {
         centre.setStationList(new ArrayList<>());
 
         for (int i = 0; i < nbStations; i++) {
-            // contrainte station: 0..15, je prends 8..15 (sinon trop vide)
+            // contrainte station: 0..15, je prends 8..15  sinon trop vide   
             int capacite = 8 + rnd.nextInt(8); // 8..15
 
             // taux d'occupation entre 40% et 80% => pas station vide
@@ -95,7 +120,7 @@ public class Simulation {
             centre.addStation(st);
         }
 
-        // GARANTIE : si vraiment tout est vide, on force 1 velo dispo quelque part
+        // on garanti  GARANTIE : si vraiment tout est vide, on force 1 velo dispo quelque part
         forcerAuMoinsUnVeloDispo();
     }
 
@@ -114,16 +139,32 @@ public class Simulation {
 
             state etat = randomEtatInitial();
 
-            // anciennete aleatoire (important pour volable / hors-service etc.)
-            int nb = rnd.nextInt(12); // 0..11
-            for (int k = 0; k < nb; k++) etat.incrementerIntervalle();
+            
+           int nb = rnd.nextInt(4); // 0..3 au debut, sinon ça explose
+           for (int k = 0; k < nb; k++) etat.incrementerIntervalle();
+            
+            
+            emplacements.add(new Emplacement(creerVeloAleatoire(etat), i));
 
-            Velo v = creerVeloAleatoire(etat);
-            emplacements.add(new Emplacement(v, i));
         }
 
         return new station(emplacements);
     }
+private state randomEtatInitial() {
+    
+    int r = rnd.nextInt(100);
+    state s;
+
+    if (r < 85) s = new disponible();
+    else if (r < 95) s = new enReparation();
+    else s = new hors_Service();
+
+    s.resetIntervalle();
+    return s;
+}
+
+
+    
 
     private void forcerAuMoinsUnVeloDispo() {
         try {
@@ -135,11 +176,11 @@ public class Simulation {
             }
             if (deja) return;
 
-            // sinon on force dans la 1ere station emplacement 0
+           
             station s0 = centre.getStationList().get(0);
             if (s0.getCapacite() == 0) return;
 
-            // si emplacement 0 vide -> on met un velo disponible
+           
             Emplacement e0 = s0.getEmplacementByIndex(0);
             if (!e0.estOccupe()) {
                 Velo v = new veloMecanique(new disponible(), 1.5);
@@ -147,55 +188,93 @@ public class Simulation {
                 System.out.println(">> [FORCE] ajout 1 velo dispo en " + s0.getId() + " idx=0");
             }
         } catch (Exception ignore) {
-            // si ton Emplacement est relou, tant pis, mais en general ca passe
+            
         }
     }
 
-    private Velo creerVeloAleatoire(state etat) {
-        if (rnd.nextBoolean()) return new veloMecanique(etat, 1.5);
-        return new veloElectrique(etat, 2.0);
+   private Velo creerVeloAleatoire(state etat) {
+    Velo base;
+    if (rnd.nextBoolean()) base = new veloMecanique(etat, 1.5);
+    else base = new veloElectrique(etat, 2.0);
+
+    element deco = creerElementVeloAleatoire(base);
+
+    // pas de decorateur -> on garde le velo normal
+    if (deco == base) {
+        return base;
     }
 
-    private state randomEtatInitial() {
-        int r = rnd.nextInt(3);
-        state s;
-        if (r == 0) s = new disponible();
-        else if (r == 1) s = new enReparation();
-        else s = new hors_Service();
-        s.resetIntervalle();
-        return s;
+    // decoré -> adapter en Velo
+    return new VeloDecorated(base, deco);
+}
+
+
+ 
+///   c'esp vraiment de l'aleatoire je controle cela pour avoir une bonne simulation 
+private element creerElementVeloAleatoire(Velo base) {
+    element e = base;
+
+    // 40% panier
+    if (rnd.nextInt(100) < 40) {
+        e = new panier(e, 1.10);
     }
+
+    // 20% porte-bagage
+    if (rnd.nextInt(100) < 20) {
+        e = new porteBagage(e, 1.05);
+    }
+
+    return e;
+}
+
+
 
     // ---------------- RUN ----------------
     public void run(int nbIntervalles) throws Exception {
-        for (int t = 1; t <= nbIntervalles; t++) {
-            System.out.println("\n==============================");
-            System.out.println("INTERVALLE " + t);
-            System.out.println("==============================");
+    for (int t = 1; t <= nbIntervalles; t++) {
 
-            int nbActions = 3 + rnd.nextInt(10); // 3..12 actions (sinon trop calme)
-            for (int k = 0; k < nbActions; k++) {
-                actionAleatoire();
-            }
+        System.out.println("\n==============================");
+        System.out.println("INTERVALLE " + t);
+        System.out.println("==============================");
 
-            // quelques vols
-            volAleatoire();
+        afficherStationsDetaillees("DEBUT INTERVALLE " + t);
 
-            System.out.println("-> FIN intervalle: centre analyse + redistribution si besoin");
-            try {
-                centre.finIntervalle(dist);
-            } catch (Exception ex) {
-                System.out.println("   [WARN] finIntervalle: " + ex.getClass().getSimpleName() + " : " + ex.getMessage());
-            }
-
-            // transitions + increment temps
-            appliquerTransitionsEtat();
-            incrementerIntervalleEtats();
-
-            afficherResumeStations();
-            afficherResumeUsers();
+        int nbActions = 3 + rnd.nextInt(10); // 3..12
+        for (int k = 0; k < nbActions; k++) {
+            actionAleatoire(); 
         }
+
+        // vols
+        volAleatoire();
+
+        afficherStationsDetaillees("APRES ACTIONS (avant finIntervalle) " + t);
+
+        System.out.println("-> FIN intervalle: centre analyse + redistribution si besoin");
+        boolean redistributed = false;
+        try {
+            redistributed = centre.finIntervalle(dist);
+        } catch (Exception ex) {
+            System.out.println("   [WARN] finIntervalle: " + ex.getClass().getSimpleName() + " : " + ex.getMessage());
+        }
+
+        if (redistributed) {
+            System.out.println(">>> REDISTRIBUTION EFFECTUEE (strategie=" 
+                    + centre.getStrategie().getClass().getSimpleName() + ")");
+        } else {
+            System.out.println(">>> Pas de redistribution cet intervalle.");
+        }
+
+        // transitions + increment temps
+        appliquerTransitionsEtat();          // affiche déjà "ETAT: ..."
+        incrementerIntervalleEtats();        // pas d’affichage ici
+
+        afficherStationsDetaillees("FIN INTERVALLE " + t + " (apres transitions + increment)");
+
+        afficherResumeUsers();
     }
+}
+
+    
 
     // ---------------- ACTIONS ----------------
     private void actionAleatoire() {
@@ -211,8 +290,7 @@ public class Simulation {
                 retraitAleatoire(u, s);
             }
         } catch (Exception ex) {
-            // en simu on ignore, mais on peut log vite fait
-            // System.out.println("  (action impossible: " + ex.getClass().getSimpleName() + ")");
+           
         }
     }
 
@@ -287,24 +365,26 @@ public class Simulation {
 
                 // enReparation >=2 -> disponible
                 try {
-                    enReparation rep = etat.getSousEtat(enReparation.class);
-                    if (rep != null && rep.getNbIntervallesConsecutifs() >= 2) {
-                        v.setState(new disponible());
-                        v.getState().resetIntervalle();
-                        System.out.println("ETAT: " + v.getId() + " rep>=2 -> DISPONIBLE");
-                        continue;
-                    }
-                } catch (Exception ignore) {}
+    enReparation rep = etat.getSousEtat(enReparation.class);
+    if (rep != null && rep.getNbIntervallesConsecutifs() >= 2) {
+        System.out.println("MECANO: " + v.getId() + " reparation finie -> DISPONIBLE");
+        v.setState(new disponible());
+        v.getState().resetIntervalle();
+        continue;
+    }
+} catch (Exception ignore) {}
+
 
                 // disponible >=10 -> enReparation (ou hors_Service selon ton sujet)
                 try {
-                    disponible d = etat.getSousEtat(disponible.class);
-                    if (d != null && d.getNbIntervallesConsecutifs() >= 10) {
-                        v.setState(new enReparation());
-                        v.getState().resetIntervalle();
-                        System.out.println("ETAT: " + v.getId() + " dispo>=10 -> EN_REPARATION");
-                    }
-                } catch (Exception ignore) {}
+                disponible d = etat.getSousEtat(disponible.class);
+                if (d != null && d.getNbIntervallesConsecutifs() >= 10) {
+                System.out.println("MECANO: intervention sur " + v.getId() + " (dispo>=10) -> EN_REPARATION");
+                v.setState(new enReparation());
+                v.getState().resetIntervalle();
+                continue;
+    }
+} catch (Exception ignore) {}
             }
         }
     }

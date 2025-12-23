@@ -9,10 +9,13 @@ import java.util.List;
  *
  * Le plan est volontairement simple :
  *  - on dit de quelle station on prend
+ * 
  *  - vers quelle station on depose
+ * 
+ * 
  *  - combien de velos on deplace
  *
- * Le visiteur (humain ou robot) lit juste le plan
+ * Le visiteur     lit juste le plan
  * et execute les actions une par une.
  */
 public class plan {
@@ -63,7 +66,7 @@ public class plan {
     }
 
     /*
-     * Indique si le plan est vide (rien a faire)
+     * Indique si le plan est vide
      */
     public boolean estVide() {
         return actions.isEmpty();

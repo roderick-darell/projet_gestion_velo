@@ -44,13 +44,13 @@ public class TestPanier {
         panier p = new panier(base, 0.0);
         String s = p.toString();
         assertTrue(s.contains("velo"));
-        assertTrue(s.contains("accesoire")); // oui ya une faute dans le code aussi
+        assertTrue(s.contains("accesoire")); 
         assertTrue(s.toLowerCase().contains("panier"));
     }
 
     @Test
     public void testPanierSansElementPlante() {
-        // ici on simule un dev qui passe null (pas ouf mais faut voir ce que ca fait)
+        // ici on simule un dev qui passe null    (pas ouf mais faut voir ce que ca fait)
         panier p = new panier(null, 0.0);
         assertThrows(NullPointerException.class, p::getPrix);
         assertThrows(NullPointerException.class, p::toString);

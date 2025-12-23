@@ -33,7 +33,7 @@ public class ordreStrategie implements strategie_distribution {
         // on copies  la liste pour cc pas modfv ifier l'originale
         List<station> sorted = new ArrayList<>(stations);
 
-        // ici je trie les station par ordre decroisantd'occupation 
+        // ici je trie les station par ordre de croisantd'occupation 
         sorted.sort(
             Comparator.comparingDouble(station::getPourcentageOccupation).reversed()
         );

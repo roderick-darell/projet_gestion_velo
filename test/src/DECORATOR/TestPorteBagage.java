@@ -50,8 +50,8 @@ public class TestPorteBagage {
 
     @Test
     public void testConstructeurVideFaitNpeSiOnUtilise() {
-        // le constructeur vide set juste le str, mais element reste null
-        // donc logique que ca plante si on appelle getPrix/toString
+        // le c   onstructeur vide set juste le str, mais element reste null
+        // donc logique qu   e ca plante si on appelle getPrix/toString
         porteBagage pb = new porteBagage();
         assertThrows(NullPointerException.class, pb::getPrix);
         assertThrows(NullPointerException.class, pb::toString);

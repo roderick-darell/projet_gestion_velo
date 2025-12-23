@@ -18,8 +18,8 @@ import VISITOR.distributeur;
 /**
  * Centre de contrôle.
  *
- * <p>Stocke les stations, stocke une stratégie, et produit un plan de distribution.</p>
- * <p>Plus tard avec Observer : addStation/removeStation seront l'endroit naturel pour attach/detach.</p>
+ * Stocke les stations, stocke une stratégie, et produit un plan de distribution.
+ * Plus tard avec Observer : addStation/removeStation seront l'endroit naturel pour attach/detach.
  */
 public class centreControle  implements StationListener{
 
@@ -71,7 +71,7 @@ public class centreControle  implements StationListener{
     public void addStation(station s) {
         if (s == null) return;
         stationList.add(s);
-        s.addStationListener(this); // abonnement Observer
+        s.addStationListener(this); // abonnement  a       Observer
     }
     @Override
 public String toString() {
@@ -98,47 +98,61 @@ public String toString() {
     }
 
     // appelee a la fin du tour (fin interval)
-    public void finIntervalle(distributeur distributeur)
-            throws PlanInvalideException, StationIntrouvableException, DistributionImpossibleException, empltyEmplacementExeption, EmplacementInexistantException, DoublonEtatException, empltyEmplacementExeption, EmplacementInexistantException, DoublonEtatException, empltyEmplacementExeption, EmplacementInexistantException, DoublonEtatException, empltyEmplacementExeption, EmplacementInexistantException, DoublonEtatException, empltyEmplacementExeption, EmplacementInexistantException, DoublonEtatException {
-        // 1) mettre a jour compteurs "plein/vide trop longtemps"
-        for (station s : stationList) {
-            String id = s.getId();
+// return true si redistribution declenchée
+public boolean finIntervalle(distributeur distributeur)
+        throws PlanInvalideException, StationIntrouvableException, DistributionImpossibleException,
+               empltyEmplacementExeption, EmplacementInexistantException, DoublonEtatException {
 
-            // station vide (0%) ou pleine (100%) selon ton getPourcentageOccupation
-            double occ = s.getPourcentageOccupation();
+    // 1) mettre a jour compteurs plein/ vide trop longtemps
+    for (station s : stationList) {
+        String id = s.getId();
 
-            if (occ <= 0.0001) {
-                emptyConsec.put(id, emptyConsec.getOrDefault(id, 0) + 1);
-            } else {
-                emptyConsec.put(id, 0);
-            }
+        double occ = s.getPourcentageOccupation();
 
-            if (occ >= 99.999) {
-                fullConsec.put(id, fullConsec.getOrDefault(id, 0) + 1);
-            } else {
-                fullConsec.put(id, 0);
-            }
+        if (occ <= 0.0001) {
+            emptyConsec.put(id, emptyConsec.getOrDefault(id, 0) + 1);
+        } else {
+            emptyConsec.put(id, 0);
         }
 
-        // 2) decide redistribution si une station reste vide/pleine > 2 intervalles
-        boolean needRedistribution = false;
-        for (station s : stationList) {
-            String id = s.getId();
-            if (emptyConsec.getOrDefault(id, 0) > 2 || fullConsec.getOrDefault(id, 0) > 2) {
-                needRedistribution = true;
-                break;
-            }
+        if (occ >= 99.999) {
+            fullConsec.put(id, fullConsec.getOrDefault(id, 0) + 1);
+        } else {
+            fullConsec.put(id, 0);
         }
-
-        // 3) si besoin -> distribution via strategie + distributeur
-        if (needRedistribution && strategie != null && distributeur != null) {
-            // distributeur va appeler centre.distribute() via le visitor
-            distributeur.visit(this);
-        }
-
-        // 4) on reset le "buffer" des events de l'intervalle
-        stationsQuiOntBouge.clear();
     }
+
+    // 2) decide redistribution si une station reste vide/pleine > 2 intervalles
+    boolean needRedistribution = false;
+    for (station s : stationList) {
+        String id = s.getId();
+        if (emptyConsec.getOrDefault(id, 0) > 2 || fullConsec.getOrDefault(id, 0) > 2) {
+            needRedistribution = true;
+            break;
+        }
+    }
+
+    boolean redistributionFaite = false;
+
+    // 3) si besoin -> distribution via strategie + distributeur
+    if (needRedistribution && strategie != null && distributeur != null) {
+        System.out.println("DISTRIBUTEUR: intervention (redistribution demandee) strategie=" 
+        + strategie.getClass().getSimpleName());
+
+        distributeur.visit(this);
+
+        redistributionFaite = true;
+    }
+
+    // 4) reset le buffer
+    stationsQuiOntBouge.clear();
+
+    return redistributionFaite;
+}
+
+
+
+
 
     
 }

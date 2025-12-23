@@ -52,5 +52,25 @@ public abstract class Velo implements element  {
         av.visit(this); 
 
         }
-    
+    @Override
+public String toString() {
+    String type = this.getClass().getSimpleName();
+
+    String nomEtat = "null";
+    int duree = -1;
+    try {
+        if (state != null) {
+            nomEtat = state.getClass().getSimpleName();
+            duree = state.getNbIntervallesConsecutifs();
+        }
+    } catch (Exception e) {
+        nomEtat = "etatErreur";
+    }
+
+    return type
+        + " id=" + id
+        + " etat=" + nomEtat
+        + " dureeEtat=" + duree
+        + " prix=" + String.format("%.2f", getPrix());
+}
 }

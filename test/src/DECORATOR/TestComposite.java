@@ -77,7 +77,7 @@ public class TestComposite {
         c2.add(new porteBagage(base, 0.0));
         c2.add(new panier(base, 0.0));
 
-        // ici on ajoute un composite dans un composite => doit applatir
+        // ici on ajoute un composite dans un composite on doit  doit applatir
         c1.add(c2);
 
         assertEquals(3, c1.getDecorators().size());

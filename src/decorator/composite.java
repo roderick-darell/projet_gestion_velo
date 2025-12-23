@@ -58,8 +58,7 @@ public class composite extends Decorator {
     }
 
     /**
-     * Affichage demandé :
-     * Composite : porte-bagage, panier, ... , 12.5€
+     * 
      */
     @Override
     public String toString() {

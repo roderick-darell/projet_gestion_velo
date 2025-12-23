@@ -8,18 +8,18 @@ public class Compositestate extends state {
     private final List<state> states;
     private final reglesCompatibilite regles;
 
-    /** Constructeur vide : utilise les règles par défaut. */
+    /** Constructeur vide     : utilise les règles par défaut. */
     public Compositestate() {
         this(reglesCompatibilite.reglesParDefaut());
     }
 
-    /** Constructeur vide avec règles personnalisées (évolutif/testable). */
+    /** Constructeur    vide avec règles pe  rsonnalisées (évolutif/testable). */
     public Compositestate(reglesCompatibilite regles) {
         this.states = new ArrayList<>();
         this.regles = Objects.requireNonNull(regles, "regles ne peut pas être null");
     }
 
-    /** Constructeur avec liste initiale + règles par défaut. */
+    /** Constructeur avec list  e initiale + règles par défaut. */
     public Compositestate(ArrayList<state> initial) throws DoublonEtatException,EtatIncompatibleException {
         this(initial, reglesCompatibilite.reglesParDefaut());
     }
@@ -40,7 +40,7 @@ public void incrementerIntervalle() {
 }
 
 
-    /** Constructeur avec liste initiale + règles personnalisées. */
+    /** Constructeur avec   liste initia  le + règles personnalisées. */
     public Compositestate(ArrayList<state> initial, reglesCompatibilite regles) throws DoublonEtatException,EtatIncompatibleException{
         this(regles);
         if (initial != null) {
@@ -50,7 +50,7 @@ public void incrementerIntervalle() {
         }
     }
 
-    /** Ajoute un état en empêchant doublons + incompatibilités. */
+    /** Ajoute un état en e  pêchant doublons + incompatibilités. */
     public void ajouter(state state)  throws DoublonEtatException,EtatIncompatibleException{
         Objects.requireNonNull(state, "state ne peut pas être null");
 

@@ -12,7 +12,7 @@ import STATE.DoublonEtatException;
 public class user {
 
     private double argent;          // montant possédé
-    private Velo veloPossede;       // vélo actuellement possédé (loué ou volé)
+    private Velo veloPossede;       // vélo actuellement possédé 
 
     public user(double argentInitial) {
         this.argent = argentInitial;
@@ -120,34 +120,51 @@ public class user {
      * @param station station
      */
     public void vole(int indexEmplacement, station station)
-            throws EmplacementInexistantException, EmplacementNonVolableException, empltyEmplacementExeption ,DoublonEtatException{
+        throws EmplacementInexistantException,
+               EmplacementNonVolableException,
+               empltyEmplacementExeption,
+               DoublonEtatException {
 
-    
-
-        // 1) Vérifier volable via la station
-        List<Integer> volables = station.getListvolable();
-        if (!volables.contains(indexEmplacement)) {
-            throw new EmplacementNonVolableException("Emplacement non volable: " + indexEmplacement);
-        }
-
-        // 2) Récupérer le vélo
-        Emplacement e = station.getEmplacementByIndex(indexEmplacement);
-        Velo v = e.getVelo();
-
-        // 3) L'emplacement devient vide
-        e.liberer();
-        station.notifierVol(indexEmplacement);
-
-        // 4) État -> volé + reset intervalle
-        state nouvelEtat = new vole();
-        nouvelEtat.resetIntervalle();
-        v.setState(nouvelEtat);
-
-        // 5) pas de location
-        
-
-       
+    // 0) Un utilisateur ne peut pas voler s'il a deja un velo assez bizare lmais c'st un choix de conception 
+    if (veloPossede != null) {
+        throw new EmplacementNonVolableException("Utilisateur possede deja un velo");
     }
+
+    // 1) verifier que l'emplacement est volable selon la station
+    List<Integer> volables = station.getListvolable();
+    if (!volables.contains(indexEmplacement)) {
+        throw new EmplacementNonVolableException(
+                "Emplacement non volable: " + indexEmplacement
+        );
+    }
+
+    // 2) recuperer l'emplacement et le velo
+    Emplacement e = station.getEmplacementByIndex(indexEmplacement);
+    Velo v = e.getVelo(); // peut lever empltyEmplacementExeption
+
+    // 3) log (utile pour la simulation)
+    System.out.println(
+        "VOL: user@" + System.identityHashCode(this)
+        + " vole le velo " + v.getId()
+        + " a la station " + station.getId()
+        + " emplacement " + indexEmplacement
+    );
+
+    // 4) l'emplacement devient vide
+    e.liberer();
+
+    // 5) changer l'etat du velo -> vole
+    state nouvelEtat = new vole();
+    nouvelEtat.resetIntervalle();
+    v.setState(nouvelEtat);
+
+    // 6) l'utilisateur repart avec le velo vole
+    veloPossede = v;
+
+    // 7) notification observer (station ---- centre de controle)
+    station.notifierVol(indexEmplacement);
+}
+
 
     /** Ajoute de l'argent (utile tests / recharge) */
     public void crediter(double montant) {

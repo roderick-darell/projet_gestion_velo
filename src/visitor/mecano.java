@@ -29,7 +29,7 @@ public void visit(Velo v) throws DoublonEtatException {
         throw new IllegalStateException("velo sans etat");
     }
 
-    // on verifie d'abord que le velo est bien hors service (meme si composite)
+    // on verif   ie d'abord que le    velo est bien hors ser    vice (meme si composite)
     if (!etat.contient(hors_Service.class)) {
         throw new IllegalStateException("reparation impossible: le velo n'est pas hors service");
     }

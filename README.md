@@ -1,93 +1,277 @@
-# RODERICK_DA_RELL_COO_vlille
+# Rendu – Projet Vélos Libre Service (COO)
+
+## 1) Rappel du sujet (attendus)
+
+Le projet consiste à concevoir une **simulation complète** d’un système de vélos en libre service.  
+Le système doit gérer :
+
+- Des **stations** identifiées par un id unique, possédant une **capacité** (entre 10 et 20 emplacements).
+- Des **emplacements** pouvant être vides ou occupés par un vélo.
+- Des **vélos** de différents types (mécanique, électrique), avec possibilité d’ajouter des accessoires.
+- Des **utilisateurs** pouvant louer et déposer des vélos, sous réserve de disposer d’un solde suffisant.
+- Un **centre de contrôle** supervisant les stations et déclenchant des redistributions si nécessaire.
+- Des événements métier : location, dépôt, panne, réparation, vol.
+
+L’objectif est de fournir une conception orientée objet robuste, extensible, testée et documentée, en s’appuyant sur les **design patterns vus en cours**.
+
+
+## 2) Le rendu
+
+Dans le but de répondre au maximum aux besoins du sujet, j’ai produit :
+
+- Environ **40 classes**
+- Environ **15 exceptions**
+- **78 tests unitaires valides**, 
+- **8 test faild**
+
+Ce rendu respecte au mieux le cahier des charges, ce qui est démontré par la couverture des cas normaux, des cas limites et des cas d’erreur via les tests.
+
+Le programme permet de **simuler un réseau de stations** : une fois lancé, le système procède à la **création aléatoire** des stations, des vélos et des utilisateurs, puis exécute la simulation sur un nombre donné **d’intervalles de temps**.
+
+Tout au long du projet, on s’est appuyé sur une **multitude de design patterns**, utilisés de manière simple, concise et cohérente afin de garder une architecture claire et évolutive.
+
+
+## 2.1) Package `decorator`
+
+Ce package met en œuvre le **pattern Decorator**.  
+Il est utilisé pour ajouter des **accessoires** aux vélos sans multiplier inutilement les sous-classes.
+
+Accessoires possibles :
+- Panier
+- Porte-bagages
+- Composition de plusieurs accessoires
+
+Effets :
+- Revalorisation du vélo (impact sur le coût de location)
+- Modification de l’affichage (description enrichie)
+
+Cette approche respecte le principe *open/closed* et permet d’étendre facilement les fonctionnalités.
+
+
+## 2.2) Package `state`
+
+Ce package représente la gestion des **états des vélos**.  
+Il ne s’agit pas du pattern State strict, mais d’une implémentation adaptée au besoin métier.
+
+États disponibles :
+- Disponible
+- Loué
+- HorsService
+- EnReparation
+- Volé
+- CompositeState
+
+### Règles de compatibilité
+
+Une classe dédiée gère les **règles de compatibilité** :
+
+- Un vélo ne peut pas être `Disponible` et `Loué` simultanément.
+- Un vélo peut être `HorsService` et `Volé`.
+
+### Particularité du CompositeState
+
+Le `CompositeState` est **aplati** :
+- Pas de composite de composite
+- Simplification volontaire pour éviter des cas incohérents
+
+### Gestion du temps
+
+Chaque état contient un compteur représentant le **nombre d’intervalles passés** dans cet état.
+
+À la fin de chaque intervalle :
+- les changements d’état sont appliqués,
+- les compteurs sont incrémentés.
+
+
+## 2.3) Package `strategy`
+
+Ce package implémente le **pattern Strategy**.
+
+Le **centre de contrôle** possède une stratégie de redistribution qui génère un **plan**.
+
+Le **distributeur** :
+- ne prend aucune décision métier,
+- exécute uniquement le plan fourni.
+
+Cette séparation permet de changer d’algorithme de redistribution sans modifier le reste du code.
+
+
+## 2.4) Package `observer`
+
+Le **centre de contrôle observe les stations**.
+
+Chaque station notifie le centre lors des événements suivants :
+- dépôt
+- retrait (location)
+- vol
+
+### Cycle d’un intervalle
+
+Pour chaque intervalle de temps :
+
+1. Des actions aléatoires ont lieu (dépôts, retraits, visites).
+2. En fin d’intervalle :
+   - analyse de l’état des stations,
+   - décision éventuelle de redistribution,
+   - application des changements d’état (panne, réparation, vol),
+   - incrément des compteurs d’état.
+
+
+## 2.5) Package `visitor`
+
+Ce package met en œuvre le **pattern Visitor** afin d’appliquer des traitements sans alourdir les classes métier.
+
+Visiteurs implémentés :
+- **Voleur** : visite les stations et vole des vélos selon les règles.
+- **Mécanicien** : visite les vélos pour effectuer ou terminer des réparations.
+- **Distributeur** : visite le centre de contrôle pour exécuter un plan de redistribution.
+
+
+## 2.6) Package `model`
+
+Ce package constitue le **cœur métier** du projet.  
+Il contient notamment :
+
+- `Velo` et ses sous-classes (`VeloMecanique`, `VeloElectrique`, etc.)
+- `Station`
+- `Emplacement`
+- `User`
+- `CentreControle`
+- Les exceptions métier
+
+
+## 3) Classes mères importantes
+
+### 3.0) Classe `Station`
+
+La classe `Station` représente un point physique du réseau de vélos en libre service.
+
+Une station est caractérisée par :
+- un **identifiant unique**,
+- une **capacité fixe** (nombre d’emplacements),
+- une **liste d’emplacements** pouvant être vides ou occupés par un vélo.
+
+La station est responsable de la logique locale :
+- dépôt d’un vélo sur un emplacement libre,
+- retrait d’un vélo depuis un emplacement occupé,
+- vérification des préconditions (station pleine ou vide).
+
+La station joue également un rôle central dans l’architecture :
+- elle est **observable** par le centre de contrôle,
+- elle notifie ce dernier à chaque événement important (dépôt, retrait, vol).
+
+Enfin, la station n’implémente aucune décision globale :
+- elle applique les règles métier locales,
+- toute décision de redistribution est déléguée au **centre de contrôle**.
 
 
 
-## Getting started
+### 3.1) Classe `Plan`
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+La classe `Plan` représente un **ensemble structuré d’ordres de redistribution**.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Le centre de contrôle :
+- construit un plan selon la stratégie choisie,
+- le transmet au distributeur.
 
-## Add your files
+Un plan contient :
+- une liste de transferts,
+- chaque transfert indiquant :
+  - une station source,
+  - une station destination,
+  - un nombre de vélos.
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+Avantages :
+- séparation claire des responsabilités,
+- stratégies facilement testables,
+- distributeur volontairement simple.
 
+
+### 3.2) Classe `Simulation`
+
+La classe `Simulation` orchestre l’exécution globale.
+
+Responsabilités :
+- génération aléatoire :
+  - des stations,
+  - des vélos,
+  - des utilisateurs,
+- exécution de la boucle principale sur `N` intervalles.
+
+Préconditions garanties :
+- impossible de louer dans une station vide,
+- impossible de déposer dans une station pleine,
+- impossible de louer sans solde suffisant,
+- respect des contraintes d’état.
+
+La classe contient également le `main` du projet.
+
+
+## 4) Lancement du projet
+### lancement des test
+```bash
+make test
 ```
-cd existing_repo
-git remote add origin https://gitlab-etu.fil.univ-lille.fr/roderick-darell.tchinde-singhe.etu/roderick_da_rell_coo_vlille.git
-git branch -M main
-git push -uf origin main
+
+
+### Lancement standard
+
+```bash
+make run
 ```
 
-## Integrate with your tools
+Ce mode lance automatiquement une simulation avec  pas tres  bonne merci de faire varier les intervalle de temps:
 
-- [ ] [Set up project integrations](https://gitlab-etu.fil.univ-lille.fr/roderick-darell.tchinde-singhe.etu/roderick_da_rell_coo_vlille/-/settings/integrations)
+- **20 intervalles de temps**
+- **5 stations**
+- **10 utilisateurs**
+- **une stratégie par défaut**
 
-## Collaborate with your team
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### Lancement personnalisé
 
-## Test and Deploy
+```bash
+make run-custom ARGS="NB_INTERVALLES NB_STATIONS NB_USERS STRATEGIE"
+```
 
-Use the built-in continuous integration in GitLab.
+Exemple :
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+```bash
+make run-custom ARGS="30 8 15 1"
+```
 
-***
+Paramètres :
 
-# Editing this README
+- **NB_INTERVALLES** : nombre d’intervalles
+- **NB_STATIONS** : nombre de stations
+- **NB_USERS** : nombre d’utilisateurs
+- **STRATEGIE** : identifiant de la stratégie de redistribution
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
 
-## Suggestions for a good README
+## 5) Stratégies de redistribution
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Les stratégies sont sélectionnées par un entier lors du lancement :
 
-## Name
-Choose a self-explaining name for your project.
+- **0 – Ordre / Round-robin**  
+  Redistribution simple visant à équilibrer progressivement les stations.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+- **1 – Aléatoire**  
+  Redistribution basée sur des choix aléatoires tout en respectant les contraintes métier.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+- **2 – Ciblée (urgences)**  
+  Priorité aux stations restées vides ou pleines trop longtemps.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## 6) Illustration
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+```markdown
+![test](./image)
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+---
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## Auteur et dernière modification
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+- **Auteur** : tchinde singhe roderick darell 
+- **Dernière modification** : 21/12/2025
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.

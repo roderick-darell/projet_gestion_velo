@@ -146,7 +146,7 @@ public class station {
 
         return res;
     }
-    // Dans model/Station.java (ajoute cette méthode)
+    
 public Emplacement getEmplacementByIndex(int index) throws EmplacementInexistantException {
     if (index < 0 || index >= emplacements.size()) {
         throw new EmplacementInexistantException("Index emplacement invalide: " + index);
@@ -174,15 +174,15 @@ public List<Integer> getListvolable()  throws DoublonEtatException{
         state etat = v.getState();
         if (etat == null) continue;
 
-        // 1) On s'assure d'abord que l'état contient "disponible"
+        // On s'assure d'abord que l'état contient "disponible"
         if (!etat.contient(disponible.class)) {
             continue;
         }
 
-        // 2) Ensuite on récupère facilement l'objet "disponible"
+        //  Ensuite on récupère facilement l'objet "disponible"
         disponible d = etat.getSousEtat(disponible.class);
 
-        // (sécurité : en théorie d != null si contient == true)
+       
         if (d != null && d.getNbIntervallesConsecutifs() > 2) {
             // 3) On ajoute l'index seulement si le compteur > 2
             res.add(e.getIndex());
@@ -292,6 +292,8 @@ private void fireEvent(StationEvent.Type type, int indexEmplacement) {
         l.stationChanged(ev);
     }
 }
+
+
 
 public void notifierDepot(int index) {
     fireEvent(StationEvent.Type.DEPOT, index);

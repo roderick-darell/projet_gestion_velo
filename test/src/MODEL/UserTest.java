@@ -16,7 +16,7 @@ import STATE.loue;
  */
 public class UserTest {
 
-    // petit helper: met veloPossede via reflection (sinon pas de setter)
+    // petit aidant : met veloPossede via reflection (sinon pas de setter)
     private static void forceVelo(user u, Velo v) {
         try {
             Field f = user.class.getDeclaredField("veloPossede");

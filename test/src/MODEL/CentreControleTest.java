@@ -195,13 +195,12 @@ public class CentreControleTest {
 
     @Test
     public void testFinIntervalleDeclencheRedistributionSiPleineTropLongtemps() throws Exception {
-        // astuce: station 0 emplacement => occ=0, donc pas pleine
-        // pour plein, faut 1 emplacement occupe, sinon c'est impossible
+        
         station s = new station(1);
         try {
             s.getEmplacementByIndex(0).setVelo(new veloMecanique(new STATE.disponible(), 1.0));
         } catch (Exception ex) {
-            // si setVelo marche pas, on peut pas tester le plein, donc on skip tranquille
+            // si setVelo marche pas, on peut   pas tester le plein, don    c on skip tran   quille
             return;
         }
 
@@ -296,12 +295,12 @@ public class CentreControleTest {
         CentreSpy c = new CentreSpy();
         c.addStation(s);
 
-        // d'abord louer pour avoir un velo en main
+        // d'abord lo   uer pour avoir un velo en main
         s.getEmplacementByIndex(0).setVelo(new veloMecanique(new disponible(), 2.0));
         user u = new user(100.0);
         u.rent(0, 1, s);
 
-        // reset compteur spy pour verifier deposit proprement
+        // reset compte  ur spy pour verifier deposit proprement
         c.nbEvents = 0;
         c.last = null;
 
@@ -327,7 +326,7 @@ public class CentreControleTest {
         // on passe un distributeur null => il fera juste ses compteurs et clear buffer
         c.finIntervalle(null);
 
-        // l'important: l'event a bien ete reçu AVANT la fin de l'intervalle
+        // l'important: l'e     vent a bien ete reçu AVANT la fin de l'intervalle
         assertEquals(1, c.nbEvents);
     }
 }
