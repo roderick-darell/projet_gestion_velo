@@ -1,4 +1,4 @@
-# Rendu – Projet Vélos Libre Service (COO)
+# Rendu – Projet Vélos Libre Service (COO)   projet solo tchinde singhe roderick darell 
 
 ## 1) Rappel du sujet (attendus)
 
